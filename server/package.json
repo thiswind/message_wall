@@ -1,0 +1,11 @@
+{
+  "name": "message-wall-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "qrcode": "^1.5.4",
+    "undici": "^7.0.0"
+  }
+}
