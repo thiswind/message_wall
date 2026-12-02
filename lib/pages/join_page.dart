@@ -68,10 +68,14 @@ class _JoinPageState extends State<JoinPage> {
       _error = '';
     });
     try {
-      final pin = await widget.api.createWall();
-      await widget.prefs.setLastPin(pin);
+      final created = await widget.api.createWall();
+      await widget.prefs.setLastPin(created.pin);
+      // 管理口令只在建墙时发一次，记在这台手机上；"大屏"面板会用它拼出管理链接。
+      if (created.adminKey.isNotEmpty) {
+        await widget.prefs.setAdminKey(created.pin, created.adminKey);
+      }
       if (!mounted) return;
-      widget.onJoined(pin);
+      widget.onJoined(created.pin);
     } on WallException catch (e) {
       if (!mounted) return;
       setState(() => _error = e.message);

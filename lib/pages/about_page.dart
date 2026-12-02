@@ -103,6 +103,21 @@ class _AboutPageState extends State<AboutPage> {
             ),
           ),
           gap24,
+          const SectionLabel('隐私'),
+          gap8,
+          Panel(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              '· 不需要注册账号，App 里没有广告、统计或第三方追踪 SDK。\n'
+              '· 你发的留言（昵称、文字、颜色）保存在服务端，所有加入同一面墙的人都能看到——请勿在留言里写个人信息。\n'
+              '· 昵称、颜色、服务端地址、最近加入的墙号只保存在这台手机的本地存储里。\n'
+              '· 相机权限只用于扫描加入二维码。\n'
+              '· 完整隐私政策见仓库 README 的「隐私政策」链接。\n'
+              '· 联系我们：thiswind@vip.qq.com',
+              style: WallText.caption.copyWith(color: p.inkSoft, height: 1.6),
+            ),
+          ),
+          gap24,
           Text(
             '这是一个教学示例：手机扫码加入一面墙发留言，网页大屏实时滚动。'
             '客户端-服务器结构，服务端代码也在仓库里。',

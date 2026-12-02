@@ -57,11 +57,12 @@ void main() {
           });
         }),
       );
-      await client.postNote(pin: '1234', nick: '我', text: '嗨', color: 0xFF3FA796);
+      await client.postNote(pin: '1234', uid: 'abcd2345', nick: '我', text: '嗨', color: 0xFF3FA796);
       expect(captured.url.toString(), 'https://wall.example.com/api/wall?pin=1234');
       final body = jsonDecode(captured.body) as Map<String, dynamic>;
       expect(body['color'], '#3fa796');
       expect(body['text'], '嗨');
+      expect(body['uid'], 'abcd2345');
       client.dispose();
     });
 

@@ -16,6 +16,7 @@ class WallException implements Exception {
 class Note {
   const Note({
     required this.id,
+    required this.uid,
     required this.nick,
     required this.text,
     required this.color,
@@ -31,6 +32,7 @@ class Note {
     }
     return Note(
       id: json['id'] as String? ?? '',
+      uid: json['uid'] as String? ?? '',
       nick: json['nick'] as String? ?? '同学',
       text: json['text'] as String? ?? '',
       color: color,
@@ -40,6 +42,9 @@ class Note {
   }
 
   final String id;
+
+  /// 发布者的匿名身份（8 位随机串）。用于"屏蔽此人"，不含个人信息。
+  final String uid;
   final String nick;
   final String text;
   final int color;
@@ -68,7 +73,14 @@ class Wall {
   List<Note> get newestFirst => notes.reversed.toList();
 }
 
-/// 留言墙的接口客户端。服务端是普通的 HTTP 接口，这里只有四个动作。
+/// 建墙的结果：墙号 + 管理口令（口令只在这里出现一次，建墙的人要自己收好）。
+class CreatedWall {
+  const CreatedWall({required this.pin, required this.adminKey});
+  final String pin;
+  final String adminKey;
+}
+
+/// 留言墙的接口客户端。服务端是普通的 HTTP 接口，这里只有几个动作。
 class WallApi {
   WallApi({required this.serverUrl, http.Client? client})
       : _client = client ?? http.Client();
@@ -79,14 +91,17 @@ class WallApi {
 
   String get _base => serverUrl.trim().replaceFirst(RegExp(r'/+$'), '');
 
-  /// 新建一面墙，返回墙号。
-  Future<String> createWall() async {
+  /// 新建一面墙，返回墙号和管理口令。
+  Future<CreatedWall> createWall() async {
     final data = await _get('$_base/api/wall');
     final pin = data['pin'];
     if (pin is! String || pin.isEmpty) {
       throw WallException('服务端没有返回墙号');
     }
-    return pin;
+    return CreatedWall(
+      pin: pin,
+      adminKey: data['adminKey'] as String? ?? '',
+    );
   }
 
   /// 读一面墙。
@@ -100,11 +115,13 @@ class WallApi {
   /// 发一条留言。
   Future<Wall> postNote({
     required String pin,
+    required String uid,
     required String nick,
     required String text,
     required int color,
   }) async {
     final data = await _post('$_base/api/wall?pin=$pin', {
+      'uid': uid,
       'nick': nick,
       'text': text,
       'color': '#${(color & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
@@ -118,8 +135,18 @@ class WallApi {
     return Wall.fromJson(data['wall'] as Map<String, dynamic>);
   }
 
+  /// 举报一条留言。服务端累计 3 次举报会自动隐藏这条留言。
+  Future<Wall> report({required String pin, required String noteId, required String uid}) async {
+    final data = await _post('$_base/api/wall?pin=$pin&report=$noteId', {'uid': uid});
+    return Wall.fromJson(data['wall'] as Map<String, dynamic>);
+  }
+
   /// 大屏页面的网址（在电脑浏览器里打开）。
   Uri boardUrl(String pin) => Uri.parse('$_base/?pin=$pin');
+
+  /// 管理面板的网址（带口令；老师用它看被举报的留言、删留言）。
+  Uri adminUrl(String pin, String adminKey) =>
+      Uri.parse('$_base/?pin=$pin&admin=$adminKey');
 
   Future<Map<String, dynamic>> _get(String url) async {
     final response = await _client

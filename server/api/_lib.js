@@ -39,6 +39,30 @@ export function newPin() {
   return String(Math.floor(1000 + Math.random() * 9000));
 }
 
+/// 生成管理口令（建墙时生成，只在大屏管理面板里显示一次）。
+export function newAdminKey() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+// 发布前过滤（UGC 防护第一项）。
+// 做法：把文字里非字符的东西全去掉再比对，这样"傻-比""傻 比"这类插字符的变体也躲不过。
+// 词表按课堂场景挑的，不求全，求的是让审核员看见"确实有这道门"并且能复现。
+const BANNED = [
+  '傻逼', '傻比', '沙比', '煞笔', '傻屌', 'cnm', '操你', '草你', '艹你', '日你', '妈的', '他妈', 'tmd', 'nmsl',
+  '去死', '死全家', '滚蛋', '废物', '垃圾人', '狗东西', '贱人', '婊子', '婊', '骚货', '骚b', '绿茶',
+  'fuck', 'shit', 'bitch', 'asshole', 'cunt', 'dick', 'whore', 'slut', ' retard',
+  '色情', '约炮', '裸聊', '黄片', 'av', '强奸', '轮奸',
+  '毒品', '冰毒', '大麻', 'k粉', '摇头丸',
+];
+const _normalize = (s) => String(s ?? '').toLowerCase().replace(/[\s\-\_.·,，。!！?？~`'"*#@$%^&()+=[\]{}<>|\\/:：;；]/g, '');
+
+/// 命中敏感词返回 true。空字符串永远不命中。
+export function flagged(text) {
+  const t = _normalize(text);
+  if (!t) return false;
+  return BANNED.some((w) => t.includes(w));
+}
+
 const MEMORY = new Map();
 
 /// 有没有持久化存储可用：线上有 Blob 凭据（token 或 OIDC）才算有。

@@ -27,8 +27,9 @@ Map<String, dynamic> _wall(String pin, List<Map<String, dynamic>> notes) => {
       'notes': notes,
     };
 
-Map<String, dynamic> _note(String id, String text, {String nick = '张三'}) => {
+Map<String, dynamic> _note(String id, String text, {String nick = '张三', String uid = 'u_zhang'}) => {
       'id': id,
+      'uid': uid,
       'nick': nick,
       'color': '#E8853D',
       'text': text,
@@ -43,10 +44,13 @@ http.Response _json(Object body, [int status = 200]) => http.Response.bytes(
       headers: {'content-type': 'application/json; charset=utf-8'},
     );
 
+final List<http.Request> _requests = [];
+
 http.Client _mockClient() => MockClient((request) async {
+  _requests.add(request);
   if (request.method == 'GET' && request.url.path == '/api/wall' && request.url.queryParameters['pin'] == null) {
     // 新建一面墙（GET /api/wall，不带 pin；带 pin 的查询在下面）
-    return _json({'pin': '5678', 'joinUrl': 'https://example.com/?pin=5678'});
+    return _json({'pin': '5678', 'joinUrl': 'https://example.com/?pin=5678', 'adminKey': 'k9k9k9k9'});
   }
   if (request.method == 'GET' && request.url.queryParameters['pin'] == '1234') {
     return _json({
@@ -56,17 +60,24 @@ http.Client _mockClient() => MockClient((request) async {
   if (request.method == 'GET' && request.url.queryParameters['pin'] == '5678') {
     return _json({'wall': _wall('5678', [])});
   }
+  if (request.method == 'GET' && request.url.queryParameters['pin'] == '4321') {
+    // 墙 4321：一条张三的留言，供"举报 / 屏蔽"用例用
+    return _json({'wall': _wall('4321', [_note('n9', '一条可以举报的留言')])});
+  }
   if (request.method == 'GET') {
     return _json({'error': 'wall not found'}, 404);
   }
   if (request.method == 'POST') {
     final pin = request.url.queryParameters['pin'];
+    if (request.url.queryParameters.containsKey('report')) {
+      return _json({'wall': _wall(pin ?? '', [_note('n9', '一条可以举报的留言')])});
+    }
     final body = jsonDecode(request.body) as Map<String, dynamic>;
     final before = pin == '5678' ? <Map<String, dynamic>>[] : [_note('n1', '测试留言')];
     return _json({
       'wall': _wall(pin ?? '', [
         ...before,
-        _note('n2', body['text'] as String, nick: body['nick'] as String),
+        _note('n2', body['text'] as String, nick: body['nick'] as String, uid: body['uid'] as String? ?? ''),
       ]),
     });
   }
@@ -122,6 +133,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    _requests.clear();
     overrideClient = _mockClient();
   });
 
@@ -197,6 +209,105 @@ void main() {
     expect(find.byType(AboutPage), findsOneWidget);
     expect(find.textContaining('版本'), findsWidgets);
     expect(find.text('源代码'), findsOneWidget);
+  });
+
+  testWidgets('7 举报：长按留言 → 举报，发出 report 请求', (tester) async {
+    await _boot(tester);
+    await tester.enterText(find.byType(TextField).first, '4321');
+    await _hideKeyboard(tester);
+    await tester.tap(find.text('加入这面墙'));
+    await _pumpUntil(tester, find.text('一条可以举报的留言'));
+
+    await tester.longPress(find.text('一条可以举报的留言'));
+    await tester.pumpAndSettle();
+    expect(find.text('举报这条留言'), findsOneWidget);
+    expect(find.text('屏蔽此人'), findsOneWidget);
+    await tester.tap(find.text('举报这条留言'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final report = _requests.where((r) => r.method == 'POST' && r.url.queryParameters.containsKey('report'));
+    expect(report.length, 1);
+    expect(report.first.url.queryParameters['report'], 'n9');
+    expect(report.first.url.queryParameters['pin'], '4321');
+    expect(find.textContaining('已举报'), findsOneWidget);
+  });
+
+  testWidgets('8 屏蔽：长按留言 → 屏蔽此人，这条留言从这台手机上消失', (tester) async {
+    await _boot(tester);
+    await tester.enterText(find.byType(TextField).first, '4321');
+    await _hideKeyboard(tester);
+    await tester.tap(find.text('加入这面墙'));
+    await _pumpUntil(tester, find.text('一条可以举报的留言'));
+
+    await tester.longPress(find.text('一条可以举报的留言'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('屏蔽此人'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('一条可以举报的留言'), findsNothing);
+    expect(find.textContaining('已屏蔽'), findsOneWidget);
+
+    final prefs = await Prefs.load();
+    expect(prefs.isBlocked('u_zhang'), isTrue);
+    // 屏蔽是本地动作：不该有任何 POST
+    expect(_requests.where((r) => r.method == 'POST'), isEmpty);
+  });
+
+  testWidgets('9 过滤：含敏感词的留言当场被拒，不发请求', (tester) async {
+    await _boot(tester);
+    await tester.tap(find.text('新建一面墙'));
+    await _pumpUntil(tester, find.byType(WallPage));
+    await _pumpUntil(tester, find.text('还没人留言'));
+    final postsBefore = _requests.where((r) => r.method == 'POST').length;
+
+    await tester.enterText(find.byType(TextField).first, '你这个傻 逼');
+    await _hideKeyboard(tester);
+    await tester.tap(find.byTooltip('发送'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('发不出去'), findsOneWidget);
+    expect(_requests.where((r) => r.method == 'POST').length, postsBefore);
+  });
+
+  testWidgets('10 发留言带匿名 uid；新建的墙记下了管理口令', (tester) async {
+    await _boot(tester);
+    await tester.tap(find.text('新建一面墙'));
+    await _pumpUntil(tester, find.byType(WallPage));
+    await _pumpUntil(tester, find.text('还没人留言'));
+    await tester.enterText(find.byType(TextField).first, '带身份的留言');
+    await _hideKeyboard(tester);
+    await tester.tap(find.byTooltip('发送'));
+    await _pumpUntil(tester, find.byType(NoteCard));
+
+    final post = _requests.lastWhere((r) => r.method == 'POST' && !r.url.queryParameters.containsKey('report'));
+    final body = jsonDecode(post.body) as Map<String, dynamic>;
+    expect((body['uid'] as String).length, 8);
+    expect(find.text('（我）'), findsOneWidget);
+
+    final prefs = await Prefs.load();
+    expect(prefs.adminKeyFor('5678'), 'k9k9k9k9');
+  });
+
+  testWidgets('11 大屏面板（带管理链接）：内容不溢出', (tester) async {
+    // 建过墙的手机点"大屏"会多出管理面板区块；曾经把 bottom sheet 撑爆（溢出 74px）。
+    SharedPreferences.setMockInitialValues({'admin_1234': 'k9k9k9k9'});
+    overrideClient = _mockClient();
+    final prefs = await Prefs.load();
+    runAppForTest(prefs: prefs);
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).first, '1234');
+    await _hideKeyboard(tester);
+    await tester.tap(find.text('加入这面墙'));
+    await _pumpUntil(tester, find.text('测试留言'));
+    await tester.tap(find.byTooltip('大屏'));
+    await tester.pumpAndSettle();
+    expect(find.text('管理面板'), findsOneWidget);
+    expect(find.text('复制管理链接'), findsOneWidget);
+    // 滚到底，确认最后一块也能完整显示（overflow 会直接抛异常让测试失败）
+    await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('复制管理链接').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('6 没填服务端地址：提示去设置', (tester) async {
