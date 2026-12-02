@@ -7,27 +7,27 @@
 ## 界面预览
 
 <p align="center">
-  <img src="screenshots/ios_01_join.png" width="240" alt="iOS 加入页"/>
+  <img src="screenshots/ios_01_join.png" width="230" alt="iOS 加入页"/>
   &nbsp;
-  <img src="screenshots/ios_02_wall.png" width="240" alt="iOS 墙页"/>
+  <img src="screenshots/ios_02_wall.png" width="230" alt="iOS 墙页"/>
   &nbsp;
-  <img src="screenshots/ios_04_settings.png" width="240" alt="iOS 设置"/>
+  <img src="screenshots/ios_04_settings.png" width="230" alt="iOS 设置"/>
   <br/>
   <em>iOS</em>
 </p>
 
 <p align="center">
-  <img src="screenshots/ios_03_wall_empty.png" width="240" alt="iOS 空墙"/>
+  <img src="screenshots/ios_03_wall_empty.png" width="230" alt="iOS 空墙"/>
   &nbsp;
-  <img src="screenshots/ios_05_about.png" width="240" alt="iOS 关于"/>
+  <img src="screenshots/ios_05_about.png" width="230" alt="iOS 关于"/>
   &nbsp;
-  <img src="screenshots/ios_06_wall_dark.png" width="240" alt="iOS 深色模式"/>
+  <img src="screenshots/ios_06_wall_dark.png" width="230" alt="iOS 深色模式"/>
   <br/>
   <em>iOS：空墙 · 关于 · 深色模式</em>
 </p>
 
 <p align="center">
-  <img src="screenshots/android_01_wall.png" width="240" alt="Android 墙页"/>
+  <img src="screenshots/android_01_wall.png" width="230" alt="Android 墙页"/>
   <br/>
   <em>Android（模拟器截图）</em>
 </p>
