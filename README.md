@@ -6,46 +6,35 @@
 
 ## 界面预览
 
-<p align="center">
-  <img src="screenshots/ios_01_join.png" width="230" alt="iOS 加入页"/>
-  &nbsp;
-  <img src="screenshots/ios_02_wall.png" width="230" alt="iOS 墙页"/>
-  &nbsp;
-  <img src="screenshots/ios_04_settings.png" width="230" alt="iOS 设置"/>
-  <br/>
-  <em>iOS</em>
-</p>
+<table>
+<tr><td width="33%" align="center"><img src="screenshots/ios_01_join.png?v=2" width="100%" alt="iOS 加入页" /></td><td width="33%" align="center"><img src="screenshots/ios_02_wall.png?v=2" width="100%" alt="iOS 墙页" /></td><td width="33%" align="center"><img src="screenshots/ios_04_settings.png?v=2" width="100%" alt="iOS 设置" /></td></tr>
+<tr><td colspan="3" align="center"><em>iOS</em></td></tr>
+</table>
 
-<p align="center">
-  <img src="screenshots/ios_03_wall_empty.png" width="230" alt="iOS 空墙"/>
-  &nbsp;
-  <img src="screenshots/ios_05_about.png" width="230" alt="iOS 关于"/>
-  &nbsp;
-  <img src="screenshots/ios_06_wall_dark.png" width="230" alt="iOS 深色模式"/>
-  <br/>
-  <em>iOS：空墙 · 关于 · 深色模式</em>
-</p>
+<table>
+<tr><td width="33%" align="center"><img src="screenshots/ios_03_wall_empty.png?v=2" width="100%" alt="iOS 空墙" /></td><td width="33%" align="center"><img src="screenshots/ios_05_about.png?v=2" width="100%" alt="iOS 关于" /></td><td width="33%" align="center"><img src="screenshots/ios_06_wall_dark.png?v=2" width="100%" alt="iOS 深色模式" /></td></tr>
+<tr><td colspan="3" align="center"><em>iOS：空墙 · 关于 · 深色模式</em></td></tr>
+</table>
 
-<p align="center">
-  <img src="screenshots/android_01_wall.png" width="230" alt="Android 墙页"/>
-  <br/>
-  <em>Android（模拟器截图）</em>
-</p>
+<table>
+<tr><td width="25%" align="center"><img src="screenshots/android_01_wall.png?v=2" width="100%" alt="Android 墙页" /></td></tr>
+<tr><td colspan="1" align="center"><em>Android（模拟器截图）</em></td></tr>
+</table>
 
 **网页大屏**（投在教室投影上，右上角是加入二维码）：
 
-<p align="center">
-  <img src="screenshots/board_desktop.png" width="720" alt="网页大屏"/>
-</p>
+<table>
+<tr><td width="25%" align="center"><img src="screenshots/board_desktop.png" width="100%" alt="网页大屏" /></td></tr>
+</table>
 
 ## 下载安装
 
 - **iOS**：未上架 App Store，源代码在库，自己用 Xcode 签名安装
 - **Android**：扫码或从 [Releases](https://github.com/thiswind/message_wall/releases/latest) 下载 APK 安装
 
-<p align="center">
-  <img src="screenshots/download_qr.png" width="220" alt="Android 版下载二维码" title="扫码下载 Android 版"/>
-</p>
+<table>
+<tr><td width="25%" align="center"><img src="screenshots/download_qr.png" width="100%" alt="Android 版下载二维码" /></td></tr>
+</table>
 
 扫码后若微信拦截下载，请点右上角菜单 →「在浏览器打开」，浏览器下载后点击安装（需允许安装未知来源应用）。
 
