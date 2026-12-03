@@ -29,7 +29,7 @@
 
 ## 下载安装
 
-- **iOS**：未上架 App Store，源代码在库，自己用 Xcode 签名安装
+- **iOS**：已上架 App Store，[App Store 页面](https://apps.apple.com/hk/app/id6841939403)（港澳台及其他国家/地区可下载；因需先完成安全评估，中国大陆区暂未上架）
 - **Android**：扫码或从 [Releases](https://github.com/thiswind/message_wall/releases/latest) 下载 APK 安装
 
 <table>
